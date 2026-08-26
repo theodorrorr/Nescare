@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nanny — book a sitter nearby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-950:#4a1128;
+    --pink-800:#9c2f5c;
+    --pink-600:#e64980;
+    --pink-500:#ff6b9d;
+    --pink-300:#ffb3cc;
+    --pink-150:#ffe0eb;
+    --pink-100:#fff0f5;
+    --white:#ffffff;
+    --ink:#3a2230;
+    --ink-soft:#8a6b78;
+    --line:#f6d9e4;
+    --shadow: 0 12px 30px -12px rgba(230,73,128,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--pink-100);
+    font-family:'Quicksand', sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3, .brand{
+    font-family:'Fraunces', serif;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* ---------- App shell ---------- */
+  .app{
+    max-width:430px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--white);
+    position:relative;
+    box-shadow: 0 0 60px rgba(156,47,92,0.08);
+    overflow:hidden;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    padding:22px 20px 18px;
+    background: linear-gradient(160deg, var(--pink-600) 0%, var(--pink-500) 55%, #ff8fb3 100%);
+    color:var(--white);
+    border-radius: 0 0 28px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    width:220px;height:220px;
+    background:rgba(255,255,255,0.12);
+    border-radius:50%;
+    right:-70px; top:-90px;
+  }
+  .topbar-row{
+    display:flex; align-items:center; justify-content:space-between;
+    position:relative; z-index:1;
+  }
+  .greeting{font-size:13px; opacity:0.85; letter-spacing:.02em;}
+  .greeting b{color:var(--white);}
+  .brand{
+    font-size:15px; letter-spacing:.06em; text-transform:uppercase;
+    display:flex; align-items:center; gap:6px; font-weight:600; opacity:.95;
+  }
+  .avatar{
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,0.25);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700; font-size:14px; border:1.5px solid rgba(255,255,255,0.6);
+  }
+  .headline{
+    margin:20px 0 4px;
+    font-size:26px; font-weight:600; line-height:1.25;
+    position:relative; z-index:1;
+  }
+  .headline em{font-style:italic; font-weight:500;}
+  .sub{font-size:13px; opacity:.9; position:relative; z-index:1;}
+
+  .search-card{
+    margin-top:18px;
+    background:var(--white);
+    border-radius:18px;
+    padding:12px 14px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow: var(--shadow);
+    position:relative; z-index:1;
+  }
+  .search-card input{
+    border:none; outline:none; flex:1; font-family:inherit;
+    font-size:14px; color:var(--ink); background:transparent;
+  }
+  .search-card input::placeholder{color:var(--ink-soft);}
+  .icon-btn{
+    width:34px;height:34px; border-radius:10px;
+    background:var(--pink-100); border:none;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--pink-600); flex-shrink:0; cursor:pointer;
+  }
+
+  /* ---------- Sort / filter chips ---------- */
+  .chip-row{
+    display:flex; gap:8px; padding:16px 20px 6px;
+    overflow-x:auto;
+  }
+  .chip{
+    border:1.5px solid var(--line);
+    background:var(--white);
+    color:var(--ink-soft);
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:12.5px; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+    white-space:nowrap; cursor:pointer;
+    transition:.15s ease;
+  }
+  .chip svg{width:13px;height:13px;}
+  .chip.active{
+    background:var(--pink-600); border-color:var(--pink-600); color:var(--white);
+  }
+
+  /* ---------- Section label ---------- */
+  .section-label{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding:14px 20px 4px;
+  }
+  .section-label h2{font-size:16px; margin:0; font-weight:600;}
+  .section-label span{font-size:12px; color:var(--pink-600); font-weight:700; cursor:pointer;}
+
+  /* ---------- Sitter list ---------- */
+  .sitter-list{padding:6px 20px 100px; display:flex; flex-direction:column; gap:12px;}
+
+  .sitter-card{
+    display:flex; gap:12px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:12px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .sitter-card:active{transform:scale(0.98);}
+  .sitter-card:hover{border-color:var(--pink-300); box-shadow:var(--shadow);}
+
+  .thumb{
+    width:64px;height:64px;border-radius:14px;
+    flex-shrink:0; object-fit:cover;
+    background:var(--pink-150);
+  }
+  .sitter-main{flex:1; min-width:0;}
+  .sitter-top{display:flex; align-items:flex-start; justify-content:space-between; gap:6px;}
+  .sitter-name{font-weight:700; font-size:14.5px; display:flex; align-items:center; gap:5px;}
+  .badge-verified{
+    width:14px;height:14px; flex-shrink:0;
+  }
+  .rate{font-size:13px; font-weight:700; color:var(--pink-600); white-space:nowrap;}
+  .rate small{font-weight:600; color:var(--ink-soft); font-size:10.5px;}
+
+  .sitter-meta{
+    display:flex; align-items:center; gap:10px; margin-top:5px;
+    font-size:12px; color:var(--ink-soft); font-weight:600;
+  }
+  .meta-item{display:flex; align-items:center; gap:4px;}
+  .stars{color:#ffb027; font-weight:700;}
+  .dot{width:3px;height:3px;border-radius:50%;background:var(--line);}
+
+  .tag-row{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+  .tag{
+    background:var(--pink-100); color:var(--pink-800);
+    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px;
+  }
+  .status-dot{
+    width:8px;height:8px;border-radius:50%; background:#3ecf7e; display:inline-block;
+    box-shadow:0 0 0 3px rgba(62,207,126,.18);
+  }
+
+  /* ---------- Bottom nav ---------- */
+  .bottomnav{
+    position:absolute; bottom:0; left:0; right:0;
+    background:var(--white);
+    border-top:1px solid var(--line);
+    display:flex; justify-content:space-around;
+    padding:10px 10px 16px;
+  }
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10px; font-weight:700; color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .nav-item.active{color:var(--pink-600);}
+  .nav-item svg{width:20px;height:20px;}
+
+  /* ---------- Booking sheet ---------- */
+  .overlay{
+    position:absolute; inset:0; background:rgba(74,17,40,0.35);
+    display:none; align-items:flex-end; z-index:20;
+  }
+  .overlay.open{display:flex;}
+  .sheet{
+    background:var(--white);
+    width:100%;
+    max-height:92%;
+    overflow-y:auto;
+    border-radius:26px 26px 0 0;
+    padding:10px 20px 24px;
+    animation: slideUp .28s ease;
+  }
+  @keyframes slideUp{ from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+  .sheet-handle{
+    width:38px;height:4px; background:var(--line); border-radius:99px;
+    margin:6px auto 14px;
+  }
+  .sheet-profile{display:flex; gap:14px; align-items:center;}
+  .sheet-profile img{width:64px;height:64px;border-radius:16px; object-fit:cover; background:var(--pink-150);}
+  .sheet-name{font-weight:700; font-size:17px;}
+  .sheet-sub{font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+
+  .divider{height:1px; background:var(--line); margin:18px 0;}
+
+  .field-label{font-size:12px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+
+  .duration-control{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--pink-100); border-radius:16px; padding:10px 14px;
+  }
+  .duration-control .stepper{display:flex; align-items:center; gap:14px;}
+  .step-btn{
+    width:34px;height:34px;border-radius:10px; border:none;
+    background:var(--white); color:var(--pink-600); font-size:18px; font-weight:700;
+    cursor:pointer; box-shadow:0 2px 6px rgba(230,73,128,0.18);
+  }
+  .step-btn:disabled{opacity:.4; cursor:not-allowed;}
+  .duration-value{font-size:18px; font-weight:700; min-width:64px; text-align:center;}
+  .duration-value small{display:block; font-size:10px; color:var(--ink-soft); font-weight:600;}
+  .min-note{font-size:11px; color:var(--pink-600); font-weight:700; margin-top:8px;}
+
+  .custom-time-row{
+    display:flex; gap:10px; margin-top:12px;
+  }
+  .time-input{
+    flex:1; background:var(--pink-100); border:none; border-radius:12px;
+    padding:10px 12px; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink);
+  }
+
+  .price-box{
+    background: linear-gradient(135deg, var(--pink-600), var(--pink-500));
+    border-radius:18px; padding:16px 18px; color:var(--white); margin-top:18px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .price-box .lbl{font-size:11.5px; opacity:.85; font-weight:700; text-transform:uppercase; letter-spacing:.03em;}
+  .price-box .amt{font-size:22px; font-weight:700; font-family:'Fraunces',serif;}
+
+  .confirm-btn{
+    width:100%; margin-top:18px; padding:15px; border:none; border-radius:16px;
+    background:var(--pink-950); color:var(--white); font-weight:700; font-size:14.5px;
+    cursor:pointer; letter-spacing:.01em;
+  }
+  .close-x{
+    position:absolute; right:18px; top:16px; width:30px;height:30px;
+    border-radius:50%; background:var(--pink-100); border:none; color:var(--pink-800);
+    font-size:14px; cursor:pointer;
+  }
+
+  ::-webkit-scrollbar{display:none;}
+  .chip-row{scrollbar-width:none;}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="greeting">Good afternoon,<br><b>UNIKA</b></div>
+      <div class="avatar">SCU</div>
+    </div>
+    <div class="headline">Find a sitter your<br><em>kids will love</em></div>
+    <div class="sub">3 sitters near Semarang, Jawa Tengah</div>
+
+    <div class="search-card">
+      <button class="icon-btn" aria-label="location">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+      </button>
+      <input type="text" placeholder="Search sitter name or skill…" />
+      <button class="icon-btn" aria-label="filter" id="filterBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= SORT CHIPS ================= -->
+  <div class="chip-row" id="chipRow">
+    <div class="chip active" data-sort="rating">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.7L18.4 21 12 17.3 5.6 21 7 14l-5-4.7 7.1-.7z"/></svg>
+      Top rated
+    </div>
+    <div class="chip" data-sort="distance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/></svg>
+      Nearest
+    </div>
+    <div class="chip" data-sort="price">Lowest price</div>
+    <div class="chip" data-sort="available">Available now</div>
+  </div>
+
+  <!-- ================= LIST ================= -->
+  <div class="section-label">
+    <h2>Sitters near you</h2>
+    <span id="resultCount">4 results</span>
+  </div>
+
+  <div class="sitter-list" id="sitterList"><!-- injected by JS --></div>
+
+  <!-- ================= BOTTOM NAV ================= -->
+  <div class="bottomnav">
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+      Home
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+      Bookings
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </div>
+  </div>
+
+  <!-- ================= BOOKING SHEET ================= -->
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <button class="close-x" id="closeSheet">✕</button>
+      <div class="sheet-handle"></div>
+
+      <div class="sheet-profile">
+        <img id="sheetImg" src="" alt="">
+        <div>
+          <div class="sheet-name" id="sheetName">—</div>
+          <div class="sheet-sub" id="sheetSub">—</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field-label">Booking duration</div>
+      <div class="duration-control">
+        <div>
+          <div class="duration-value" id="durVal">1<small>hour(s)</small></div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" id="minusBtn">–</button>
+          <button class="step-btn" id="plusBtn">+</button>
+        </div>
+      </div>
+      <div class="min-note">Minimum booking is 1 hour · billed hourly</div>
+
+      <div class="custom-time-row">
+        <input class="time-input" type="time" id="startTime" value="09:00">
+        <input class="time-input" type="date" id="startDate">
+      </div>
+
+      <div class="price-box">
+        <div>
+          <div class="lbl">Estimated total</div>
+          <div class="amt" id="priceAmt">Rp 0</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="lbl">Rate</div>
+          <div id="rateAmt" style="font-weight:700;">Rp 0/hr</div>
+        </div>
+      </div>
+
+      <button class="confirm-btn" id="confirmBtn">Confirm booking</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- Sample data ----------
+  const sitters = [
+    {
+      name:"Valencia Kiramman", verified:true, rating:4.9, reviews:212, distanceKm:0.8,
+      rate:45000, tags:["Infant care","CPR certified"], available:true,
+      img:"images/q.jpg"
+    },
+    {
+      name:"Louise Valdalavera", verified:true, rating:4.8, reviews:167, distanceKm:1.4,
+      rate:38000, tags:["Toddlers","Cooking"], available:true,
+      img:"images/r.jpg"
+    },
+    {
+      name:"Carolina Ella", verified:true, rating:4.7, reviews:98, distanceKm:2.1,
+      rate:35000, tags:["Special needs","Bilingual"], available:false,
+      img:"images/s.jpg"
+    },
+    {
+      name:"Maria Asteria", verified:false, rating:4.6, reviews:54, distanceKm:0.5,
+      rate:32000, tags:["Newborn","Night shift"], available:true,
+      img:"images/k.jpg"
+    }
+  ];
+
+  const listEl = document.getElementById('sitterList');
+  const resultCount = document.getElementById('resultCount');
+  let currentSort = 'rating';
+
+  function render(){
+    let arr = [...sitters];
+    if(currentSort==='rating') arr.sort((a,b)=>b.rating-a.rating);
+    if(currentSort==='distance') arr.sort((a,b)=>a.distanceKm-b.distanceKm);
+    if(currentSort==='price') arr.sort((a,b)=>a.rate-b.rate);
+    if(currentSort==='available') arr = arr.filter(s=>s.available);
+
+    resultCount.textContent = arr.length + " result" + (arr.length!==1?'s':'');
+
+    listEl.innerHTML = arr.map((s,i)=>`
+      <div class="sitter-card" data-idx="${sitters.indexOf(s)}">
+        <img class="thumb" src="${s.img}" alt="${s.name}">
+        <div class="sitter-main">
+          <div class="sitter-top">
+            <div class="sitter-name">
+              ${s.name}
+              ${s.verified? `<svg class="badge-verified" viewBox="0 0 24 24" fill="#e64980"><path d="M12 2l2.4 1.9 3-.4 1 2.9 2.8 1.2-.6 3 1.9 2.4-1.9 2.4.6 3-2.8 1.2-1 2.9-3-.4L12 22l-2.4-1.9-3 .4-1-2.9-2.8-1.2.6-3L1.5 12l1.9-2.4-.6-3 2.8-1.2 1-2.9 3 .4z"/><path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+            </div>
+            <div class="rate">Rp ${s.rate.toLocaleString('id-ID')}<br><small>per hour</small></div>
+          </div>
+          <div class="sitter-meta">
+            <span class="meta-item stars">★ ${s.rating}</span>
+            <span style="color:var(--ink-soft); font-weight:600;">(${s.reviews})</span>
+            <span class="dot"></span>
+            <span class="meta-item">${s.distanceKm} km away</span>
+          </div>
+          <div class="tag-row">
+            ${s.available? `<span class="tag"><span class="status-dot"></span> Available now</span>`:`<span class="tag" style="background:#f2eaee;color:#a58891;">Busy</span>`}
+            ${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.sitter-card').forEach(card=>{
+      card.addEventListener('click', ()=> openSheet(sitters[card.dataset.idx]));
+    });
+  }
+
+  document.getElementById('chipRow').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentSort = chip.dataset.sort;
+    render();
+  });
+
+  // ---------- Booking sheet logic ----------
+  const overlay = document.getElementById('overlay');
+  let hours = 1;
+  let activeSitter = null;
+
+  function openSheet(sitter){
+    activeSitter = sitter;
+    hours = 1;
+    document.getElementById('sheetImg').src = sitter.img;
+    document.getElementById('sheetName').textContent = sitter.name;
+    document.getElementById('sheetSub').textContent = `★ ${sitter.rating} · ${sitter.distanceKm} km away`;
+    document.getElementById('rateAmt').textContent = `Rp ${sitter.rate.toLocaleString('id-ID')}/hr`;
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('startDate').value = today;
+    document.getElementById('startDate').min = today;
+    updateDuration();
+    overlay.classList.add('open');
+  }
+
+  function closeSheet(){
+    overlay.classList.remove('open');
+  }
+  document.getElementById('closeSheet').addEventListener('click', closeSheet);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeSheet(); });
+
+  function updateDuration(){
+    document.getElementById('durVal').innerHTML = hours + '<small>hour(s)</small>';
+    document.getElementById('minusBtn').disabled = hours<=1;
+    const total = activeSitter ? activeSitter.rate * hours : 0;
+    document.getElementById('priceAmt').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  }
+
+  document.getElementById('plusBtn').addEventListener('click', ()=>{
+    hours += 1;
+    updateDuration();
+  });
+  document.getElementById('minusBtn').addEventListener('click', ()=>{
+    if(hours>1){ hours -= 1; updateDuration(); }
+  });
+
+  document.getElementById('confirmBtn').addEventListener('click', ()=>{
+    const date = document.getElementById('startDate').value;
+    const time = document.getElementById('startTime').value;
+    alert(`Booked ${activeSitter.name} for ${hours} hour(s)\nStarting ${date} at ${time}\nTotal: Rp ${(activeSitter.rate*hours).toLocaleString('id-ID')}`);
+    closeSheet();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
